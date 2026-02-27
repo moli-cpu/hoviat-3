@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هویت — کالبدشکافی سفسطه‌های هویتی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0804;
+    --paper: #f5f0e8;
+    --gold: #c8972a;
+    --gold-light: #e8c96a;
+    --red: #8b1a1a;
+    --red-bright: #c0392b;
+    --smoke: #d4cec4;
+    --mid: #7a7060;
+    --green: #1a4a2a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Vazirmatn', serif; background: var(--paper); color: var(--ink); overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 6vw; mix-blend-mode: difference; }
+  .nav-logo { font-weight: 900; font-size: 1.2rem; color: var(--paper); letter-spacing: 0.1em; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { color: var(--paper); text-decoration: none; font-size: 0.72rem; opacity: 0.7; transition: opacity 0.2s; letter-spacing: 0.05em; }
+  .nav-links a:hover { opacity: 1; }
+
+  /* ——— HERO ——— */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-end;
+    padding: 8rem 8vw 5rem; position: relative; overflow: hidden;
+    background: var(--ink); color: var(--paper);
+  }
+  /* Giant decorative text uses a bold serif-like display font via font-weight trick */
+  .hero-watermark {
+    position: absolute; left: -2vw; top: 50%; transform: translateY(-50%);
+    font-size: 38vw; font-weight: 900; color: transparent;
+    -webkit-text-stroke: 1.5px rgba(200,151,42,0.11);
+    pointer-events: none; line-height: 1; letter-spacing: -0.06em;
+    user-select: none;
+    /* Use a display serif via fallback stack for the watermark only */
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+  }
+  .hero-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+  .hero-title-wrap { opacity: 0; animation: fadeUp 0.9s 0.4s forwards; max-width: 700px; text-align: right; }
+  .hero-title-prefix { font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 300; color: var(--smoke); display: block; margin-bottom: 0.5rem; letter-spacing: 0.15em; }
+  /* THE MAIN هویت TEXT — uses the decorative serif font for contrast */
+  .hero-title-main {
+    font-size: clamp(4rem, 12vw, 11rem);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--gold);
+    display: block;
+    letter-spacing: -0.03em;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    text-shadow: 0 0 80px rgba(200,151,42,0.2);
+  }
+  .hero-title-suffix { font-size: clamp(1.2rem, 2.5vw, 2rem); font-weight: 800; line-height: 1.3; display: block; margin-top: 0.8rem; }
+  .hero-title-suffix em { font-style: normal; color: var(--gold); }
+  .hero-sub { margin-top: 2rem; font-size: 0.95rem; font-weight: 300; line-height: 2; max-width: 480px; text-align: right; color: var(--smoke); opacity: 0; animation: fadeUp 1s 0.6s forwards; }
+  .hero-sources { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: flex-end; opacity: 0; animation: fadeUp 1s 0.9s forwards; }
+  .hero-source-tag { font-size: 0.58rem; font-weight: 600; letter-spacing: 0.2em; border: 1px solid rgba(200,151,42,0.4); color: rgba(200,151,42,0.7); padding: 0.25rem 0.65rem; text-transform: uppercase; }
+  .hero-scroll { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--mid); font-size: 0.65rem; letter-spacing: 0.2em; opacity: 0; animation: fadeUp 1s 1.3s forwards; }
+  .hero-scroll span { display: block; width: 1px; height: 50px; background: var(--gold); animation: lineGrow 2s 1.6s infinite; }
+
+  /* SHARED */
+  section { padding: 7rem 8vw; }
+  .section-num { font-size: 0.65rem; letter-spacing: 0.4em; color: var(--gold); font-weight: 700; margin-bottom: 0.6rem; display: block; }
+  .section-title { font-size: clamp(1.8rem, 3.5vw, 3rem); font-weight: 800; line-height: 1.3; margin-bottom: 1rem; }
+  .section-intro { font-size: 0.95rem; line-height: 2; color: var(--mid); max-width: 650px; margin-bottom: 0.8rem; font-weight: 300; }
+  .sep { width: 60px; height: 2px; background: var(--gold); margin: 1.5rem 0; }
+  .source-line { font-size: 0.72rem; color: var(--mid); font-style: italic; margin-bottom: 3rem; border-right: 2px solid var(--gold); padding-right: 1rem; max-width: 620px; line-height: 1.7; }
+
+  /* STAT BANNER */
+  .stat-banner { background: var(--ink); color: var(--paper); padding: 2.5rem 3rem; margin-bottom: 4rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; border-right: 4px solid var(--gold); }
+  .stat-num { font-size: 2.8rem; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 0.4rem; }
+  .stat-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .stat-note { font-size: 0.67rem; color: var(--smoke); font-style: italic; line-height: 1.6; }
+
+  /* CARDS */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5px; background: var(--ink); border: 1.5px solid var(--ink); }
+  .card { background: var(--paper); padding: 2.2rem; transition: background 0.3s; }
+  .card:hover { background: var(--ink); color: var(--paper); }
+  .card:hover .card-name, .card:hover .card-label { color: var(--gold); border-color: var(--gold); }
+  .card:hover .card-claim, .card:hover .card-crit { color: var(--smoke); }
+  .card:hover .divider { background: rgba(200,151,42,0.25); }
+  .card:hover .card-en { color: rgba(200,151,42,0.45); }
+  .card:hover .aref { color: rgba(200,151,42,0.65); border-color: rgba(200,151,42,0.2); }
+  .clabel { display: inline-block; font-size: 0.58rem; letter-spacing: 0.28em; font-weight: 700; color: var(--red); border: 1px solid var(--red); padding: 0.2rem 0.6rem; margin-bottom: 1rem; text-transform: uppercase; transition: all 0.3s; }
+  .card-name { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.3rem; line-height: 1.5; transition: color 0.3s; }
+  .card-en { font-size: 0.68rem; color: var(--mid); font-weight: 400; margin-bottom: 1.1rem; direction: ltr; text-align: left; transition: color 0.3s; }
+  .divider { height: 1px; background: var(--smoke); margin: 1rem 0; transition: background 0.3s; }
+  .ctag { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.2em; margin-bottom: 0.4rem; display: block; }
+  .ctag-claim { color: var(--red); }
+  .card:hover .ctag-claim { color: #e07070; }
+  .ctag-crit { color: var(--green); }
+  .card:hover .ctag-crit { color: #6ecf7e; }
+  .card-claim { font-size: 0.85rem; line-height: 1.85; color: #3a3228; margin-bottom: 1.1rem; font-weight: 300; transition: color 0.3s; }
+  .card-crit { font-size: 0.85rem; line-height: 1.85; color: #2a2820; font-weight: 400; transition: color 0.3s; margin-bottom: 0.8rem; }
+  .aref { font-size: 0.64rem; color: var(--mid); font-style: italic; border-top: 1px solid var(--smoke); padding-top: 0.7rem; direction: ltr; text-align: left; transition: color 0.3s, border-color 0.3s; line-height: 1.6; }
+
+  /* EMBRACE SECTION (آغوش باز) — dark green */
+  .embrace-section { background: #0c1a0f; color: var(--paper); }
+  .embrace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; background: rgba(200,151,42,0.15); margin-top: 3rem; }
+  .embrace-item { background: #0c1a0f; padding: 2.5rem; border-bottom: 2px solid transparent; transition: border-color 0.3s; }
+  .embrace-item:hover { border-bottom-color: var(--gold); }
+  .emb-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .emb-label { font-size: 0.6rem; letter-spacing: 0.35em; font-weight: 700; color: var(--gold); margin-bottom: 0.7rem; display: block; }
+  .emb-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.9rem; line-height: 1.4; }
+  .emb-text { font-size: 0.87rem; line-height: 2; color: var(--smoke); font-weight: 300; }
+  .emb-source { margin-top: 1.1rem; font-size: 0.65rem; color: rgba(200,151,42,0.55); font-style: italic; direction: ltr; text-align: left; line-height: 1.6; }
+
+  /* SCHOLARS SECTION */
+  .scholars-section { background: var(--paper); }
+  .scholars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2rem; margin-top: 3rem; }
+  .scholar-card { border-top: 3px solid var(--gold); padding-top: 1.5rem; }
+  .sc-field { font-size: 0.6rem; letter-spacing: 0.35em; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem; display: block; }
+  .sc-name { font-size: 1.15rem; font-weight: 900; margin-bottom: 0.2rem; }
+  .sc-en { font-size: 0.72rem; color: var(--mid); font-style: italic; direction: ltr; text-align: left; margin-bottom: 0.9rem; }
+  .sc-text { font-size: 0.85rem; line-height: 1.9; color: #3a3228; font-weight: 300; }
+  .sc-faith { font-size: 0.78rem; font-weight: 600; color: var(--green); margin-top: 0.7rem; display: block; border-right: 2px solid var(--green); padding-right: 0.7rem; }
+  .sc-source { font-size: 0.63rem; color: var(--mid); font-style: italic; margin-top: 0.8rem; direction: ltr; text-align: left; }
+
+  /* AGENCY SECTION */
+  .agency-section { background: #0f0d08; color: var(--paper); }
+  .agency-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+  .agency-item { border: 1px solid rgba(200,151,42,0.18); padding: 2rem; position: relative; overflow: hidden; transition: border-color 0.3s; }
+  .agency-item:hover { border-color: var(--gold); }
+  .agency-item::before { content: attr(data-num); position: absolute; top: -0.5rem; right: 1.2rem; font-size: 5rem; font-weight: 900; color: rgba(200,151,42,0.05); line-height: 1; pointer-events: none; }
+  .ag-label { font-size: 0.6rem; letter-spacing: 0.3em; font-weight: 700; color: var(--gold); margin-bottom: 0.9rem; display: block; }
+  .ag-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.8rem; line-height: 1.4; }
+  .ag-text { font-size: 0.86rem; line-height: 2; color: var(--smoke); font-weight: 300; }
+  .ag-source { margin-top: 1.1rem; font-size: 0.64rem; color: rgba(200,151,42,0.55); font-style: italic; direction: ltr; text-align: left; line-height: 1.6; }
+
+  /* MONGOL CONVERSION special section */
+  .mongol-section { background: #1a120a; color: var(--paper); }
+  .mongol-split { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 3rem; align-items: start; }
+  .mongol-text { font-size: 0.92rem; line-height: 2.1; color: var(--smoke); font-weight: 300; }
+  .mongol-text p { margin-bottom: 1.3rem; }
+  .mongol-callout { background: rgba(200,151,42,0.07); border-right: 3px solid var(--gold); padding: 2rem; margin-top: 1.5rem; }
+  .mongol-callout p { font-size: 0.9rem; line-height: 1.9; color: var(--smoke); }
+  .mongol-stats { display: flex; flex-direction: column; gap: 1.8rem; }
+  .mst-item { border-right: 2px solid rgba(200,151,42,0.3); padding-right: 1.5rem; }
+  .mst-num { font-size: 2.2rem; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 0.4rem; }
+  .mst-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .mst-note { font-size: 0.72rem; color: var(--smoke); font-style: italic; line-height: 1.6; }
+
+  /* TIMELINE */
+  .timeline-section { background: var(--paper); }
+  .timeline { position: relative; margin-top: 3rem; padding-right: 4rem; }
+  .timeline::before { content: ''; position: absolute; right: 1.5rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--gold), transparent); }
+  .tl-item { padding-bottom: 3rem; position: relative; }
+  .tl-dot { position: absolute; right: -2.65rem; top: 0.3rem; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--gold); }
+  .tl-date { font-size: 0.68rem; letter-spacing: 0.3em; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem; }
+  .tl-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.6rem; }
+  .tl-text { font-size: 0.86rem; line-height: 1.9; color: #4a4438; max-width: 580px; font-weight: 300; }
+  .tl-ref { font-size: 0.63rem; color: var(--mid); font-style: italic; margin-top: 0.6rem; direction: ltr; text-align: left; max-width: 500px; line-height: 1.5; }
+
+  /* PHILOSOPHY */
+  .philosophy-section { background: #f0ebe0; }
+  .phil-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; }
+  .phil-item { border-top: 1.5px solid var(--ink); padding-top: 1.5rem; }
+  .phil-concept { font-size: 0.6rem; letter-spacing: 0.35em; font-weight: 700; color: var(--gold); margin-bottom: 0.7rem; display: block; }
+  .phil-en { font-size: 0.72rem; color: var(--mid); direction: ltr; text-align: left; margin-bottom: 0.5rem; font-style: italic; }
+  .phil-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.8rem; line-height: 1.4; }
+  .phil-text { font-size: 0.88rem; line-height: 2; color: #4a4438; font-weight: 300; }
+  .phil-source { font-size: 0.63rem; color: var(--mid); font-style: italic; margin-top: 1rem; direction: ltr; text-align: left; padding-top: 0.7rem; border-top: 1px dashed var(--smoke); line-height: 1.5; }
+
+  /* STRATEGY */
+  .strategy-section { background: var(--ink); color: var(--paper); }
+  .strategy-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2rem; margin-top: 3rem; }
+  .strategy-item { border-right: 2px solid var(--gold); padding-right: 1.4rem; }
+  .strategy-item h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.7rem; color: var(--gold); }
+  .strategy-item p { font-size: 0.86rem; line-height: 1.9; color: var(--smoke); font-weight: 300; }
+
+  /* QUOTES */
+  .quotes-section { background: var(--red); color: var(--paper); padding: 6rem 8vw; }
+  .quotes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 3rem; margin-top: 3rem; }
+  .qb blockquote { font-size: 1rem; line-height: 2; font-weight: 300; font-style: italic; position: relative; padding-right: 2rem; }
+  .qb blockquote::before { content: '«'; position: absolute; right: -0.2rem; top: -0.3rem; font-size: 3.5rem; color: rgba(255,255,255,0.12); font-style: normal; line-height: 1; }
+  .qb cite { display: block; margin-top: 1.1rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: var(--gold-light); font-style: normal; }
+  .qb .cwork { font-size: 0.62rem; color: rgba(255,255,255,0.38); font-style: italic; direction: ltr; text-align: left; margin-top: 0.3rem; line-height: 1.5; }
+
+  /* REFERENCES */
+  .references-section { background: #0f0d08; color: var(--paper); }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1px; background: rgba(200,151,42,0.08); border: 1px solid rgba(200,151,42,0.08); margin-top: 3rem; }
+  .ref-item { background: #0f0d08; padding: 1.4rem 1.8rem; }
+  .ref-num { font-size: 0.63rem; letter-spacing: 0.25em; color: var(--gold); font-weight: 700; margin-bottom: 0.5rem; }
+  .ref-title { font-size: 0.86rem; font-weight: 600; margin-bottom: 0.3rem; direction: ltr; text-align: left; }
+  .ref-author { font-size: 0.76rem; color: var(--smoke); font-style: italic; direction: ltr; text-align: left; margin-bottom: 0.3rem; }
+  .ref-pub { font-size: 0.68rem; color: var(--mid); direction: ltr; text-align: left; line-height: 1.5; }
+
+  /* FINALE */
+  .finale { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; padding: 8rem 8vw; background: var(--ink); color: var(--paper); position: relative; overflow: hidden; }
+  .finale::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 30% 50%, rgba(200,151,42,0.07) 0%, transparent 70%); pointer-events: none; }
+  .finale-inner { max-width: 740px; margin: 0 auto; text-align: center; }
+  .finale-inner h2 { font-size: clamp(1.8rem, 4vw, 3.5rem); font-weight: 900; line-height: 1.4; margin-bottom: 2.5rem; }
+  .finale-inner h2 em { font-style: normal; color: var(--gold); }
+  .finale-inner p { font-size: 0.97rem; line-height: 2.2; color: var(--smoke); font-weight: 300; margin-bottom: 1.5rem; }
+  .final-box { margin-top: 3rem; padding: 2.5rem; border: 1px solid var(--gold); font-size: 1.1rem; font-weight: 600; line-height: 1.8; color: var(--gold-light); text-align: center; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes lineGrow { 0%, 100% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  footer { padding: 2.5rem 8vw; background: #050402; color: var(--mid); font-size: 0.7rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+
+  @media(max-width:900px) {
+    .stat-banner { grid-template-columns: 1fr; }
+    .embrace-grid, .agency-grid, .mongol-split, .phil-grid { grid-template-columns: 1fr; }
+  }
+  @media(max-width:600px) {
+    .nav-links { display: none; }
+    section { padding: 4rem 6vw; }
+    .hero { padding: 5rem 6vw 4rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .timeline { padding-right: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">هویت</span>
+  <ul class="nav-links">
+    <li><a href="#fallacies">مغالطات</a></li>
+    <li><a href="#embrace">آغوش باز</a></li>
+    <li><a href="#scholars">دانشمندان</a></li>
+    <li><a href="#agency">کنشگری</a></li>
+    <li><a href="#mongol">فتح مغول</a></li>
+    <li><a href="#references">منابع</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<header class="hero">
+  <div class="hero-watermark">هویت</div>
+  <span class="hero-label">دایره‌المعارف نقد رسانه‌ای — مستند به منابع آکادمیک</span>
+  <div class="hero-title-wrap">
+    <span class="hero-title-prefix">ایران و اسلام</span>
+    <span class="hero-title-main">هویت</span>
+    <span class="hero-title-suffix">کالبدشکافی <em>سفسطه‌های</em> تحریف هویت ایرانی</span>
+  </div>
+  <p class="hero-sub">نقد ساختاری روایت‌های دین‌هراس، مستند به تحقیقات دانشگاه‌های کلمبیا، هاروارد، شیکاگو و جرج واشینگتن — از قیام علیه امویان تا اسلام آوردن مغولان.</p>
+  <div class="hero-sources">
+    <span class="hero-source-tag">Bulliet — Columbia</span>
+    <span class="hero-source-tag">Bernard Lewis</span>
+    <span class="hero-source-tag">Marshall Hodgson</span>
+    <span class="hero-source-tag">S.H. Nasr — GWU</span>
+    <span class="hero-source-tag">Enc. Iranica</span>
+    <span class="hero-source-tag">Henry Corbin</span>
+    <span class="hero-source-tag">World History Enc.</span>
+  </div>
+  <div class="hero-scroll">پایین<span></span></div>
+</header>
+
+<!-- ══════════════ SECTION 1: FALLACIES ══════════════ -->
+<section id="fallacies">
+  <span class="section-num reveal">۰۱ — مغالطات اصلی</span>
+  <h2 class="section-title reveal">پارادایم گسست:<br>نه تنها تاریخی غلط، بلکه علمی باطل</h2>
+  <div class="sep reveal"></div>
+  <p class="section-intro reveal">جریان‌های رسانه‌ای دین‌هراس با چندین پارادایم تکرارشونده، اسلام را از پیکره تاریخ ایران جدا می‌کنند. هر کارت را لمس کنید تا نقد آکادمیک آن را ببینید.</p>
+  <p class="source-line reveal">منابع اصلی: Richard W. Bulliet (Harvard/Columbia, 1979 & 1994) · Encyclopaedia Iranica, Columbia University · Ilkhanate scholarship, World History Encyclopedia · Abbasid Revolution — Wikipedia scholarly synthesis</p>
+
+  <div class="stat-banner reveal">
+    <div>
+      <div class="stat-num">+۳</div>
+      <div class="stat-label">قرن فرآیند تدریجی</div>
+      <div class="stat-note">Bulliet (1979): اسلام‌آوری ایران یک منحنی S‑شکل طی سه قرن بود — نه با زور شمشیر بلکه با انتخاب اجتماعی.</div>
+    </div>
+    <div>
+      <div class="stat-num">۱۲</div>
+      <div class="stat-label">دانشمند ایرانی‌تبار در عصر طلایی</div>
+      <div class="stat-note">ابن‌سینا، خوارزمی، بیرونی، رازی، توسی و دیگران — همه مسلمانان متدین که اسلام را با علم ترکیب کردند.</div>
+    </div>
+    <div>
+      <div class="stat-num">۱۲۹۵</div>
+      <div class="stat-label">سال اسلام‌آوری مغولان توسط ایرانیان</div>
+      <div class="stat-note">غازان‌خان مغول به دست ایرانیان مسلمان شد — قاهرانِ ایران خود قربانی جذب فرهنگی ایران شدند.</div>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    <!-- 1 -->
+    <div class="card reveal">
+      <span class="clabel">گسست تاریخی</span>
+      <div class="card-name">اسلام زوری</div>
+      <div class="card-en">The Sword Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">ایرانیان صرفاً با زور شمشیر مسلمان شدند؛ اسلام یک تحمیل بیگانه است.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">بولیت (دانشگاه کلمبیا) با روش کمّی-تاریخی ثابت کرد که اسلام‌آوری طی سه قرن تدریجی رخ داد. ایرانیان به عنوان «موالی» آگاهانه اسلام را به مثابه راه رهایی از نظام طبقاتی ساسانی پذیرفتند. کتاب او «اسلام: دیدگاه از حاشیه» نشان می‌دهد که ایران عامل ورود اسلام به مناطق جدید شد، نه مفعول آن.</p>
+      <div class="aref">Bulliet, R.W. (1979). Conversion to Islam in the Medieval Period. Harvard Univ. Press. — Ch. 3: "The Curve of Conversion in Iran" — S-shaped curve over three centuries.</div>
+    </div>
+    <!-- 2 -->
+    <div class="card reveal">
+      <span class="clabel">گسست تاریخی</span>
+      <div class="card-name">دو قرن سکوت</div>
+      <div class="card-en">The Silence Myth</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">در دو قرن اول اسلامی، ایران هیچ حیات فرهنگی نداشته و اسلام فرهنگ ایران را نابود کرد.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">برنارد لوئیس: «نقش ایرانیان در تمدن نوین اسلامی از اهمیتی شگرف است — کار آنان در هر زمینه‌ای دیده می‌شود.» دانشمندان ایرانی مانند ابن‌سینا، خوارزمی و رازی موتور اصلی عصر طلایی اسلام بودند. «دو قرن سکوت» نه دوره سکوت، بلکه دوره احیای هویت ایرانی-اسلامی در هم‌افزایی بود.</p>
+      <div class="aref">Lewis, B. cited in Wikipedia "Islamic Golden Age": "The Persian contribution to this new Islamic civilization is of immense importance… in every field of cultural endeavour."</div>
+    </div>
+    <!-- 3 -->
+    <div class="card reveal">
+      <span class="clabel">آناکرونیسم</span>
+      <div class="card-name">بهشت گم‌شده ساسانی</div>
+      <div class="card-en">Sasanian Idealization Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">ایران باستان یک جامعه سکولار و لیبرال بوده که با ورود اسلام از بین رفت.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">دانشنامه ایرانیکا (دانشگاه کلمبیا) مستند می‌سازد که نظام ساسانی یک «حکومت دین‌پایه» (موبدشاهی) با تبعیض شدید طبقاتی بود. تحمیل مفهوم «دولت-ملت سکولار مدرن» بر عصر ساسانی یک آناکرونیسم روشنفکری است. جامعه ایرانی اسلام را در بسیاری موارد آزادکننده‌تر از نظام کاستی ساسانی یافت.</p>
+      <div class="aref">Encyclopaedia Iranica (Columbia Univ.): "Iranian Identity iii. Medieval Islamic Period." — Sasanian theocratic class system documented.</div>
+    </div>
+    <!-- 4 -->
+    <div class="card reveal">
+      <span class="clabel">هویت‌زدایی</span>
+      <div class="card-name">تشیع اختراع صفویه</div>
+      <div class="card-en">Invented Tradition Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">تشیع توسط صفویه برای تقابل سیاسی با عثمانی اختراع شد؛ مذهب شیعه ریشه ایرانی ندارد.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">دانشنامه ایرانیکا مستند می‌سازد که مراکز تشیع در ایران قرن‌ها پیش از صفویه وجود داشتند: قم از قرن هشتم، ری و طبرستان از قرن نهم. قیام ایرانیان برای خونخواهی امام حسین (واقعه شهادت ۶۱ هجری) قرن‌ها پیش از صفویه در تاریخ مستند است. صفویه به «واقعیتی موجود» رسمیت بخشیدند.</p>
+      <div class="aref">Encyclopaedia Iranica: Pre-Safavid Shi'a centers in Iran — Qom (8th c.), Rayy, Tabaristan (9th c.). — Bulliet (1994) on Iranian agency in shaping Islamic tradition.</div>
+    </div>
+    <!-- 5 -->
+    <div class="card reveal">
+      <span class="clabel">هویت‌زدایی</span>
+      <div class="card-name">مناسک دولتی بی‌ریشه</div>
+      <div class="card-en">State-Led Rituals Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">مراسمات مذهبی ایرانیان اختراع حاکمان برای کنترل توده‌هاست؛ مردم عاملیت مستقلی نداشته‌اند.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">هاجسون (دانشگاه شیکاگو) در «مخاطره اسلام» نشان می‌دهد که ایرانیان «شکل‌دهندگان فعال» تمدن اسلامی بودند. او اصطلاح «Persianate» را برای نفوذ فرهنگی ایران در سراسر دنیای اسلام — از عثمانی تا هند مغول — ابداع کرد. مناسک مذهبی ایران پیوند عمیقی با مقاومت اجتماعی داشته‌اند نه تحمیل از بالا.</p>
+      <div class="aref">Hodgson, M.G.S. (1974). The Venture of Islam, 3 vols. Univ. of Chicago Press. — Coins "Persianate" for Iranian cultural dominance across Islamic world.</div>
+    </div>
+    <!-- 6 -->
+    <div class="card reveal">
+      <span class="clabel">دین‌زدایی</span>
+      <div class="card-name">عقلانیت = بی‌دینی</div>
+      <div class="card-en">Rationality = Secularism Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">دین‌داری نشانه جهل است؛ نسل امروز چون «عاقل‌تر» شده دین‌دار نیست.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">سید حسین نصر (دانشگاه جرج واشینگتن، دکترا از هاروارد) می‌نویسد: «سهروردی و ابن‌سینا به لحظه حال زندگی ایرانیان تعلق دارند.» چارلز تیلور در «عصر سکولار» استدلال می‌کند که سکولاریسم لزوماً «رشد عقل» نیست — انسان «خودبسنده» (Buffered Self) مدرن معنا را از دست داده است. این مسئله عقلانیت نیست، تغییر «چارچوب استعلایی» است.</p>
+      <div class="aref">Nasr, S.H. (1996). The Islamic Intellectual Tradition in Persia. Curzon Press. — Taylor, C. (2007). A Secular Age. Harvard Univ. Press. — On "Buffered Self."</div>
+    </div>
+    <!-- 7 -->
+    <div class="card reveal">
+      <span class="clabel">دین‌زدایی</span>
+      <div class="card-name">ترس‌محوری ایمان</div>
+      <div class="card-en">Fear-Based Faith Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">تنها انگیزه دین‌داری ایرانیان «ترس از جهنم» بوده؛ هیچ بُعد معنوی‌ای وجود نداشته است.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">هانری کربن (مؤسسه مطالعات ایرانی، پاریس) در چهار جلد «اسلام ایرانی» نشان می‌دهد که این سنت بر «عشق و معرفت» بنا شده — در شعر حافظ، مولانا و فلسفه ملاصدرا متبلور است. حافظ قرآن را از حفظ بود و تمام دیوانش با بسمه‌الله آغاز می‌شود. این ایمان عارفانه با «ترس» یکی نیست.</p>
+      <div class="aref">Corbin, H. (1971–73). En Islam iranien. Gallimard, Paris. 4 vols. — Hafez Wikipedia: "Classical religious education, lectured on Qurʾānic and theological subjects."</div>
+    </div>
+    <!-- 8 -->
+    <div class="card reveal">
+      <span class="clabel">نفی تمدن</span>
+      <div class="card-name">بی‌معنایی تمدن ایرانی‌اسلامی</div>
+      <div class="card-en">Civilization Denial Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">«تمدن ایرانی-اسلامی» یک عبارت توخالی است؛ این دو هیچ‌گاه واقعاً ترکیب نشده‌اند.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">هاجسون نشان می‌دهد که «ناحیه فرهنگی فارسی» (Persianate zone) گسترده‌ترین حوزه فرهنگی در دنیای اسلام بود. بولیت ثابت می‌کند که «اسلام ایرانی» در واقع «اسلام دوم» است که توسط ایرانیان به دیگران منتقل شد. اسلام مغولان هم از طریق ایران بود، نه مستقیم از عرب‌ها.</p>
+      <div class="aref">Hodgson (1974), Vol. II. — Bulliet (1994): "Iranian Islam is a second advent of Islam itself. It was this Persian Islam that was brought to new areas." — Islamization of Iran, Wikipedia.</div>
+    </div>
+    <!-- 9 -->
+    <div class="card reveal">
+      <span class="clabel">بیمارانگاری</span>
+      <div class="card-name">دین به مثابه بیماری روانی</div>
+      <div class="card-en">Pathologization Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">استفاده از واژگان روان‌پزشکی (هیستری جمعی، توهم، وسواس) برای توصیف مناسک مذهبی ایرانیان.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">میرچا الیاده (دانشگاه شیکاگو) در «مقدس و نامقدس» می‌نویسد: «تجربه امر قدسی یک ساحت مستقل و تقلیل‌ناپذیر از تجربه بشری است.» تقلیل‌گرایی روان‌شناختی درباره ایمان، یک «خطای روش‌شناختی» است. گادامر نیز می‌گوید کسی که از سنت می‌گریزد نسبت به پیش‌فرض‌های خود ناآگاه‌تر می‌شود.</p>
+      <div class="aref">Eliade, M. (1959). The Sacred and the Profane. Harcourt Brace. — "Reductionism fails to grasp the irreducible specificity of religious experience." — Gadamer (1975), Truth and Method.</div>
+    </div>
+    <!-- 10 -->
+    <div class="card reveal">
+      <span class="clabel">آنومی</span>
+      <div class="card-name">سکوت اکثریت سکولار</div>
+      <div class="card-en">Silent Secular Majority Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">اکثریت ایرانیان «در قلب» سکولار هستند و دین‌داری ظاهری است.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">میلیون‌ها نفر زیارت امام رضا (ع) در مشهد با مساحت یک میلیون مترمربع — بزرگترین مسجد جهان — هر ساله ادامه دارد. دانشگاه‌های بین‌المللی مثل UNESCO این مجموعه را به عنوان مهم‌ترین هویت‌بخش شهر مشهد به ثبت رسانده‌اند. داده‌های رفتاری از ادعای «سکوت اکثریت» جلوتر است.</p>
+      <div class="aref">UNESCO Tentative List 6194: "Imam Reza's holy shrine is the most significant element giving identity to the urban area of Mashhad." — Complex covers ~1 million sq. meters.</div>
+    </div>
+    <!-- 11 -->
+    <div class="card reveal">
+      <span class="clabel">رادیکال‌سازی هویت</span>
+      <div class="card-name">ایران یا اسلام: انتخابی مجبور</div>
+      <div class="card-en">Either/Or Identity Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">هر کسی که واقعاً «ایرانی» باشد باید از اسلام فاصله بگیرد؛ این دو هویت ناسازگارند.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">دانشنامه ایرانیکا مستند می‌کند که «روشنفکران ایرانی از درون تمدن اسلامی، هویت ایرانی را بازسازی کردند.» فردوسی، حافظ، مولانا، سعدی، ابن‌سینا و صدها شخصیت ملی ایران همه مسلمان متدین بودند. «ایرانی ناب» که از اسلام جدا باشد یک ساختار ایدئولوژیک مدرن است، نه واقعیت تاریخی.</p>
+      <div class="aref">Encyclopaedia Iranica: "Iranian Identity iii." — Ferdowsi, Hafez, Saadi: all devout Muslims. The "Persianate" zone = Iranian Islamic synthesis. Hodgson (1974).</div>
+    </div>
+    <!-- 12 -->
+    <div class="card reveal">
+      <span class="clabel">تحریف تاریخ معاصر</span>
+      <div class="card-name">مدرنیته = ترک اسلام</div>
+      <div class="card-en">Modernity vs. Islam Fallacy</div>
+      <div class="divider"></div>
+      <span class="ctag ctag-claim">ادعا</span>
+      <p class="card-claim">پیشرفت و مدرنیته در ایران مستلزم دست‌کشیدن از اسلام است.</p>
+      <span class="ctag ctag-crit">نقد آکادمیک</span>
+      <p class="card-crit">جامعه‌شناس ترکیه‌ای Ziya Gökalp و متفکران مسلمان سراسر جهان نشان داده‌اند که «مدرنیته‌پذیری» با «دین‌داری» هم‌نشینی تاریخی دارند. تجربه هزار ساله ایران — از خوارزمی تا امروز — همواره ترکیب علم و ایمان بوده است. ادعای تناقض ذاتی این دو یک اسطوره غربی است نه واقعیت ایرانی.</p>
+      <div class="aref">Nasr, S.H.: "Science and Islamic civilization are not at war — they were born together in Iran." — Islamic Intellectual Tradition in Persia (1996). — Taylor (2007) on multiple modernities.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 2: EMBRACE OF ISLAM ══════════════ -->
+<section id="embrace" class="embrace-section">
+  <span class="section-num reveal" style="color:var(--gold)">۰۲ — آغوش باز</span>
+  <h2 class="section-title reveal">ایرانیان اسلام را<br>با آغوش باز پذیرفتند</h2>
+  <div class="sep reveal"></div>
+  <p class="section-intro reveal" style="color:var(--smoke)">شواهد آکادمیک گسترده نشان می‌دهد که ایرانیان نه تنها مسلمان شدند، بلکه اسلام را با عمق فرهنگی، احساس و اقدام در پیکره هویت خود جای دادند — از مناسک اهل‌بیت تا علم و شعر.</p>
+
+  <div class="embrace-grid">
+    <div class="embrace-item reveal">
+      <span class="emb-icon">📿</span>
+      <span class="emb-label">باور به اهل‌بیت — قرن هفتم به بعد</span>
+      <div class="emb-title">قیام ایرانیان برای خونخواهی امام حسین (ع)</div>
+      <p class="emb-text">واقعه کربلا (۶۱ هجری، ۶۸۰م) عمیق‌ترین تأثیر را در قلب ایرانیان گذاشت. قیام مختار ثقفی در کوفه (۶۸۵م) که عمدتاً با حمایت ایرانیان غیر‌عرب (مَوالی) صورت گرفت، اولین قیام رسمی برای خونخواهی امام حسین (ع) بود. محققان مدیوالیست‌.نت مستند می‌سازند که «موالی» ایرانی‌تبار نقشی محوری در این جنبش داشتند — این نشانه ایمان قلبی به اهل‌بیت بود، نه اجبار سیاسی.</p>
+      <div class="emb-source">Medievalists.net: "Under Mukhtar, non-Arab converts to Islam (primarily Iranians) were politically and militarily active in a mass social movement representing themselves and their political ambitions." — Karbala devotion, Wikipedia.</div>
+    </div>
+
+    <div class="embrace-item reveal">
+      <span class="emb-icon">🕌</span>
+      <span class="emb-label">حرم امام رضا (ع) — قرن نهم تا امروز</span>
+      <div class="emb-title">مشهد: شهری که حول عشق اهل‌بیت شکل گرفت</div>
+      <p class="emb-text">پس از شهادت امام رضا (ع) در ۸۱۸م، ایرانیان از همه مذاهب به زیارت قبر او شتافتند. در همان قرن نهم گنبدی بر آن بنا شد. یونسکو این مجموعه را «مهم‌ترین عنصر هویت‌بخش شهر مشهد» توصیف می‌کند. این مجموعه نه یک پروژه دولتی، بلکه نتیجه هزار سال اراده مردمی برای بزرگداشت اهل‌بیت در ایران است.</p>
+      <div class="emb-source">UNESCO Tentative List 6194: "The role of Imam Reza in the guidance of the public… lead to the transformation of his holy shrine as one of the religious hubs for Muslims." — Imam Reza Shrine Wikipedia: dome built within decades of his passing.</div>
+    </div>
+
+    <div class="embrace-item reveal">
+      <span class="emb-icon">📖</span>
+      <span class="emb-label">قرآن در فرهنگ ایرانی — قرن هشتم به بعد</span>
+      <div class="emb-title">حافظ: نماد ملی ایران، حافظ قرآن</div>
+      <p class="emb-text">حافظ — محبوب‌ترین شاعر ایران در تاریخ — اسمش به معنای «حافظ قرآن» است. World History Encyclopedia تصریح می‌کند که «حافظ قرآن را در سنین پایین حفظ کرد و در زمینه‌های قرآنی و الهیاتی تدریس می‌کرد.» شعر او مالامال از آیات قرآنی، اشاره به اهل‌بیت و عرفان اسلامی است. Iran Times مستند می‌کند که شعر او حاوی «اشارات مکرر به خاندان پیامبر، به‌ویژه امام علی» است. این ایمانِ محبوب‌ترین شاعر ملی ایران است.</p>
+      <div class="emb-source">World History Encyclopedia (WHE): Hafez "memorized the Quran at an early age and lectured on Qurʾānic and theological subjects." — The Iran Times: "His poetry contains numerous respectful mentions and allusions to the Ahl al-Bayt."</div>
+    </div>
+
+    <div class="embrace-item reveal">
+      <span class="emb-icon">🌹</span>
+      <span class="emb-label">عرفان ایرانی-اسلامی — قرن دهم تا سیزدهم</span>
+      <div class="emb-title">رومی، سعدی، عطار: ایمان در ارتفاع هنر</div>
+      <p class="emb-text">مولانا (بلخ، ۱۲۰۷م) — پرخواننده‌ترین شاعر امروز دنیا — کل مثنوی معنوی را بر پایه عشق به خدا و سنت قرآنی بنا کرد. سعدی بوستان و گلستان خود را آغاز می‌کند با «به نام خدا». عطار نیشابوری در «منطق‌الطیر» سلوک عارفانه اسلامی را در کامل‌ترین شکل ادبی ریخت. فکس‌اند‌دیتیلز مستند می‌سازد که «مضامین مشترک شعر ایرانی شامل عبادت خدا، عشق و حکمت قرآنی است.»</p>
+      <div class="emb-source">FactsandDetails.com: "Common themes covered in the poetry are of devotion to God, love, modesty (as taught in the Quran), wisdom, creation, nature, mysticism." — Persian Literature, Wikipedia: "Some of Persia's best-beloved medieval poets were Sufis."</div>
+    </div>
+
+    <div class="embrace-item reveal">
+      <span class="emb-icon">⚗️</span>
+      <span class="emb-label">علم اسلامی — قرن نهم تا سیزدهم</span>
+      <div class="emb-title">بیت‌الحکمه: از الگوی گندیشاپور ایران</div>
+      <p class="emb-text">بزرگترین نهاد علمی عصر طلایی — بیت‌الحکمه بغداد — الگوی خود را از آکادمی گندیشاپور ایران گرفت. World History Edu مستند می‌کند: «بیت‌الحکمه از آکادمی گندیشاپور در ایران الهام گرفت.» ابن‌سینا، رازی، توسی و دیگران علم را با باور اسلامی تلفیق کردند — اسلام محرک علم بود، نه مانع آن. این «ترکیب ایمان و خرد» دقیقاً آن چیزی است که کربن «اسلام ایرانی» می‌نامد.</p>
+      <div class="emb-source">World History Edu: "Inspired by the Academy of Gondishapur in Iran, the House of Wisdom was founded." — Renima, Tiliouine & Estes (2016), ResearchGate: "Central among them were the Persians." — Lewis on Persian scholars in every field.</div>
+    </div>
+
+    <div class="embrace-item reveal">
+      <span class="emb-icon">🏰</span>
+      <span class="emb-label">حضرت معصومه (س) — قم، قرن نهم</span>
+      <div class="emb-title">قم: مرکز تشیع ایرانی پیش از صفویه</div>
+      <p class="emb-text">حضرت فاطمه معصومه (س) خواهر امام رضا (ع) در ۸۱۶م در قم وفات یافت. قم از قرن هشتم پیش از هر رسمیتی، یکی از مراکز اصلی تشیع ایرانی بود. دانشنامه ایرانیکا این را مستند می‌کند. وقتی شافاقنا گزارش می‌دهد که «زیارت قم به مثابه ۷۰٬۰۰۰ حج رسیده» — این نه فرمان دولت، بلکه بازتاب عشق مردمی است که قرن‌ها پیش از صفویه شکل گرفت.</p>
+      <div class="emb-source">Encyclopaedia Iranica: Pre-Safavid Shi'a centers in Qom from the 8th century. — Shafaqna: "Qom hosts some of the most influential Shi'a seminaries in the world." — Journal of Shi'a Islamic Studies cited.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 3: SCHOLARS ══════════════ -->
+<section id="scholars" class="scholars-section">
+  <span class="section-num reveal">۰۳ — مسلمانان بزرگ ایران</span>
+  <h2 class="section-title reveal">فیلسوفان، منجمان و شاعران:<br>هویت ایرانی با ایمان اسلامی</h2>
+  <div class="sep reveal"></div>
+  <p class="section-intro reveal">این شخصیت‌ها مسلمانان متدینی بودند که ضمن حفظ و احیای هویت ایرانی، به اسلام به عنوان چارچوب معنایی زندگی می‌کردند. «هویت ایرانی» و «ایمان اسلامی» نه در تضاد، بلکه در هم‌پیوندی در آنها تجلی می‌یابد.</p>
+
+  <div class="scholars-grid">
+    <div class="scholar-card reveal">
+      <span class="sc-field">فلسفه و پزشکی — ری، ۹۸۰م</span>
+      <div class="sc-name">ابن‌سینا</div>
+      <div class="sc-en">Ibn Sina (Avicenna)</div>
+      <p class="sc-text">پزشک و فیلسوف ایرانی که کتاب «القانون فی الطب» او تا قرن هفدهم در دانشگاه‌های اروپا تدریس می‌شد. برنارد لوئیس ابن‌سینا را در رأس مشارکت ایرانیان به تمدن اسلامی قرار می‌دهد.</p>
+      <span class="sc-faith">مسلمان معتقد — اشعار او مملو از حمد الهی و اشارات قرآنی است</span>
+      <div class="sc-source">Lewis, B.: "Work of Iranians can be seen in every field." — Nasr (1996): "Ibn Sina belongs to the present moment of Persians."</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">ریاضیات و نجوم — خوارزم، ۷۸۰م</span>
+      <div class="sc-name">خوارزمی</div>
+      <div class="sc-en">Al-Khwarizmi (Algorithm)</div>
+      <p class="sc-text">بنیانگذار جبر (Algebra) و نامش پایه کلمه «الگوریتم» (Algorithm) است. کتاب «الکتاب المختصر فی حساب الجبر والمقابله» پایه ریاضیات مدرن را گذاشت. او در بیت‌الحکمه بغداد — مرکزی با الگوی ایرانی — کار می‌کرد.</p>
+      <span class="sc-faith">مسلمان متعبد — آثارش با «بسمه‌الله» آغاز می‌شوند و به اسلام صراحتاً وفادار بود</span>
+      <div class="sc-source">World History Edu: "House of Wisdom inspired by Gondishapur (Iran)." — Islamic Golden Age, Wikipedia: Al-Khwarizmi as Persian contributor.</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">جغرافیا و فیزیک — خراسان، ۹۷۳م</span>
+      <div class="sc-name">بیرونی</div>
+      <div class="sc-en">Al-Biruni</div>
+      <p class="sc-text">محقق برجسته ایرانی که روش علمی مدرن را شکل داد. آثار او در زمین‌شناسی، مردم‌شناسی، جغرافیا و فیزیک قرن‌ها پیش از نظیر اروپایی آنها نوشته شده. لوئیس او را از جمله ایرانیانی می‌داند که «در هر زمینه‌ای دیده می‌شوند.»</p>
+      <span class="sc-faith">مسلمان مؤمن — آثار کلامی او درباره تطبیق اسلام با علم از اهمیت تاریخی برخوردار است</span>
+      <div class="sc-source">Lewis on "Every field of cultural endeavour." — Renima, Tiliouine & Estes (2016) on central role of Persians in Islamic Golden Age.</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">شعر عرفانی — بلخ، ۱۲۰۷م</span>
+      <div class="sc-name">مولانا جلال‌الدین رومی</div>
+      <div class="sc-en">Rumi — Most-read poet in the world today</div>
+      <p class="sc-text">پرخواننده‌ترین شاعر امروز جهان. مثنوی معنوی او — کتاب مقدس عرفان ایرانی — کاملاً در چارچوب قرآن و سنت اسلامی نوشته شده. Persian Literature Wikipedia: «تمام سنت شعر عارفانه ایران بر اساس اسلام شکل گرفته.»</p>
+      <span class="sc-faith">مسلمان صوفی — مثنوی با «بشنو این نی» آغاز می‌شود و معنایش عمیقاً قرآنی است</span>
+      <div class="sc-source">Persian Literature, Wikipedia: "Rumi is renowned both as a poet and as the founder of a widespread Sufi order." — FactsandDetails: "Devotion to God, love, modesty as taught in the Quran."</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">شعر و اخلاق — شیراز، ۱۲۱۰م</span>
+      <div class="sc-name">سعدی شیرازی</div>
+      <div class="sc-en">Saadi Shirazi</div>
+      <p class="sc-text">گلستان و بوستان او — دو رکن اخلاق اجتماعی ایران — از آموزه‌های اسلامی و قرآنی سرشار است. او در دوران تحصیل به مدرسه نظامیه بغداد رفت. آثارش از جمله محبوب‌ترین متون در سراسر دنیای اسلامی بودند.</p>
+      <span class="sc-faith">مسلمان متدین — گلستان با نعت پیامبر آغاز می‌شود؛ سراسر آثارش تعالیم اسلامی دارد</span>
+      <div class="sc-source">Bohemian Vagabond: "Common themes: devotion to God, love, modesty (as taught in the Quran)." — Saadi educated at Nizamiyya University, Baghdad.</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">شعر عارفانه — شیراز، ۱۳۲۶م</span>
+      <div class="sc-name">حافظ شیرازی</div>
+      <div class="sc-en">Hafez — "Memorizer of the Quran"</div>
+      <p class="sc-text">اسم حافظ به معنای «کسی که قرآن را حفظ کرده» است. World History Encyclopedia مستند می‌کند که «حافظ قرآن را در سنین پایین حفظ کرد و در موضوعات قرآنی تدریس می‌کرد.» شعرش پر است از اشاره به اهل‌بیت، قرآن و سنت اسلامی.</p>
+      <span class="sc-faith">مسلمان صوفی — عنوانش «حافظ» خود گواه ایمانش به قرآن است؛ دیوانش با بسمه‌الله آغاز می‌شود</span>
+      <div class="sc-source">WHE (2020): Hafez "memorized the Quran at an early age, lectured on Qurʾānic and theological subjects." — Iran Times: "Numerous respectful mentions of Ahl al-Bayt, particularly Imam Ali."</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">نجوم و فلسفه — طوس، ۱۲۰۱م</span>
+      <div class="sc-name">خواجه نصیرالدین طوسی</div>
+      <div class="sc-en">Nasir al-Din al-Tusi</div>
+      <p class="sc-text">منجم، ریاضیدان و فیلسوف ایرانی که رصدخانه مراغه (با سرمایه مغولان) را ساخت و «زیج ایلخانی» را نوشت. او همچنین متکلم برجسته شیعه و یکی از مهمترین حامیان فلسفه اسلامی در روزگار مغول بود.</p>
+      <span class="sc-faith">مسلمان شیعه متعبد — از بزرگترین متکلمان شیعه؛ کتاب «تجرید الاعتقاد» پایه کلام شیعه است</span>
+      <div class="sc-source">Ilkhanate, Wikipedia: "Under Ilkhanid rule, Persian culture, astronomy, and historiography flourished." — Tusi's Zij-i Ilkhani cited as major astronomical work.</div>
+    </div>
+
+    <div class="scholar-card reveal">
+      <span class="sc-field">طب و اخلاق — تهران، ۸۵۴م</span>
+      <div class="sc-name">محمد بن زکریای رازی</div>
+      <div class="sc-en">Al-Razi (Rhazes)</div>
+      <p class="sc-text">پزشک بزرگ ایرانی که بیمارستان‌های بیمارستانی (تخصصی) را به جهان معرفی کرد. کتاب «الحاوی» (Liber Continens) به لاتین ترجمه شد و برای قرن‌ها در اروپا تدریس می‌شد. لوئیس او را از جمله ایرانیانی می‌داند که «در هر زمینه دیده می‌شوند.»</p>
+      <span class="sc-faith">مسلمان — از چهره‌های شاخص پزشکی اسلامی؛ آثارش در سنت اسلامی علم پیوند مستقیم دارد</span>
+      <div class="sc-source">Lewis, B. on "every field of cultural endeavour." — Islamic Golden Age, Wikipedia on Persian contributions to medicine.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 4: ACTIVE AGENCY ══════════════ -->
+<section id="agency" class="agency-section">
+  <span class="section-num reveal" style="color:var(--gold)">۰۴ — کنشگری ایران</span>
+  <h2 class="section-title reveal">ردّ انفعال:<br>ایران هرگز تسلیم محض نبود</h2>
+  <div class="sep reveal"></div>
+  <p class="section-intro reveal" style="color:var(--smoke)">ایران در طول تاریخ هرگز «دریافت‌کننده منفعل» نبوده — نه در برابر اعراب، نه در برابر مغولان، نه در برابر ترکان. یک الگوی ثابت وجود دارد: «جذب، تطبیق، و در نهایت تأثیرگذاری بر قاهران».</p>
+
+  <div class="agency-grid">
+    <div class="agency-item reveal" data-num="۱">
+      <span class="ag-label">قیام فعال — ۷۴۷م</span>
+      <div class="ag-title">انقلاب عباسی: ایرانیان امویان را انداختند</div>
+      <p class="ag-text">انقلاب عباسی در خراسان (۷۴۷م) با ابومسلم خراسانی و پشتیبانی گسترده ایرانیان رخ داد. پژوهشگران دانشگاه آرکابی‌سی تصریح می‌کنند که «تبعیض ایرانیان خراسان از مهمترین عوامل موفقیت انقلاب عباسی بود.» ایرانیان نه از سر ترس، بلکه از سر شور عدالت‌خواهی اسلامی قیام کردند. در شعار ابومسلم، «برای اهل‌بیت و عدالت» محوری بود — نه ملیت‌گرایی.</p>
+      <div class="ag-source">HiPo Academic Journal (2018): "Discrimination suffered by the Iranian population of Khorasan can be cited as one of the most significant factors in the success of the Abbasid revolution." — Medievalists.net (2022) on Abu Muslim.</div>
+    </div>
+
+    <div class="agency-item reveal" data-num="۲">
+      <span class="ag-label">عاملیت فرهنگی — ۷۵۰–۸۵۰م</span>
+      <div class="ag-title">شعوبیه: مطالبه برابری از درون اسلام</div>
+      <p class="ag-text">شعوبیه — جنبش عمدتاً ایرانی — از درون خلافت اسلامی علیه هژمونی فرهنگی عربی ایستاد. بریتانیکا می‌نویسد که این جنبش «زمینه‌ساز احیای ادبیات و فرهنگ ایران در دهه‌های بعد شد.» مهم است: شعوبیان نه اسلام‌ستیز بودند، بلکه حق برابر ایرانیان را در تمدن اسلامی مطالبه می‌کردند. این مقاومت فرهنگی فعال از درون، نه انفعال.</p>
+      <div class="ag-source">Britannica: "The Shu'ubiyyah… celebrated the excellence of non-Arab Muslim peoples, particularly the Persians, and set the stage for the resurgence of Iranian literature and culture." — Bulliet (1994) on Iranian agency.</div>
+    </div>
+
+    <div class="agency-item reveal" data-num="۳">
+      <span class="ag-label">حفاظت هویتی — ۹۷۷–۱۰۱۰م</span>
+      <div class="ag-title">فردوسی: حفظ زبان فارسی از درون اسلام</div>
+      <p class="ag-text">فردوسی شاهنامه را زیر حمایت دربار مسلمان غزنوی نوشت. هدفش نه مخالفت با اسلام، بلکه حفظ زبان فارسی در کنار آن بود. محقق چارلز ملویل می‌نویسد که «فردوسی به برنامه احیای ارزش‌های فرهنگی ایران کاملاً معتقد بود» — و این احیا نه «جدایی از اسلام» بلکه «تکمیل آن» بود.</p>
+      <div class="ag-source">Melville, C. (cited in Shahnameh scholarship): "Ferdowsi absolutely convinced that there was a program of reasserting Persian cultural values… not rejection of Islam, but complementing it." — Chronopotamia, Medium.</div>
+    </div>
+
+    <div class="agency-item reveal" data-num="۴">
+      <span class="ag-label">استقلال سیاسی — ۸۲۱–۹۹۹م</span>
+      <div class="ag-title">سامانیان: دولت ایرانی-اسلامی مستقل</div>
+      <p class="ag-text">سامانیان در بخارا و سمرقند مرکزیت فرهنگی ایرانی-اسلامی را تثبیت کردند. دانشنامه ایرانیکا مستند می‌سازد که «روشنفکران ایرانی از درون تمدن اسلامی، هویت ایرانی را بازسازی کردند.» این دودمان فارسی دری را به «لینگوا فرانکا» در سراسر دنیای اسلام بدل کرد — نه با مخالفت با اسلام، بلکه با بازتعریف آن در قالب ایرانی.</p>
+      <div class="ag-source">Encyclopaedia Iranica: "The Persian cultural revival, beginning in the early Abbasid Caliphate, accelerated during the reign of Iranian regional dynasties and laid the foundation of Iranian cultural identity." — Wikipedia on Samanids.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 5: MONGOL CONVERSION ══════════════ -->
+<section id="mongol" class="mongol-section">
+  <span class="section-num reveal" style="color:var(--gold)">۰۵ — فتح مغول</span>
+  <h2 class="section-title reveal">مغولان ایران را فتح کردند؛<br>اما ایران، <em>مغولان را</em></h2>
+  <div class="sep reveal"></div>
+  <p class="source-line reveal" style="border-color:rgba(200,151,42,0.4); color:var(--smoke)">منابع: Ilkhanate — World History Encyclopedia (WHE) · HIST-1500 World History, LibreTexts · Cambridge BSOAS Journal on Ghazan's Conversion · Rashid al-Din scholarship</p>
+
+  <div class="mongol-split">
+    <div class="mongol-text reveal">
+      <p>مغولان در ۱۲۲۰م ایران را با خشونتی بی‌سابقه ویران کردند. اما نتیجه غیرمنتظره‌ای داشت: قاهران خود قربانی قدرت فرهنگی ایران شدند. LibreTexts در تدریس تاریخ جهان می‌نویسد: «مغولان در نهایت "بومی‌گرا" شدند — اینجا یک تلفیق ایرانی‌مغولی می‌بینیم؛ فرهنگ ایرانی را پذیرفتند و زبان فارسی را به کار بردند.»</p>
+      <p>ایلخان غازان‌خان در ۱۲۹۵م — به تشویق رشید‌الدین همدانی، وزیر ایرانی — مسلمان شد. World History Encyclopedia گزارش می‌دهد: «سکه‌های غازان افسانه جدیدی داشت: «امپراطور اسلام».» این تحول نه به خاطر فشار سیاسی، بلکه نتیجه نفوذ فرهنگی ایرانیان مسلمان بر دربار مغول بود.</p>
+      <p>اولجایتو (برادر غازان) در ۱۳۱۰م به تشیع گروید. برادران مغول از طریق ایرانیان نه تنها مسلمان، بلکه شیعه شدند. این یکی از بارزترین نمونه‌های «جذب و تأثیرگذاری» ایران بر قاهران در تاریخ است.</p>
+      <div class="mongol-callout reveal">
+        <p>«ایرانیان در هر شهری که فتح می‌شد، زبان، فرهنگ و آداب خود را حفظ کردند — و در نهایت فاتحان را با خود همراه کردند.» این الگو در برابر اعراب، مغولان و ترکان تکرار شده است — ایران هرگز ذوب نشد.</p>
+      </div>
+    </div>
+    <div class="mongol-stats reveal">
+      <div class="mst-item">
+        <div class="mst-num">۱۲۹۵</div>
+        <div class="mst-label">اسلام آوردن غازان‌خان مغول</div>
+        <div class="mst-note">WHE: "Ghazan's coins now bore another legend: 'Emperor of Islam.'" — از طریق ایرانیان مسلمان اطرافش مسلمان شد.</div>
+      </div>
+      <div class="mst-item">
+        <div class="mst-num">۱۳۱۰</div>
+        <div class="mst-label">گروش اولجایتو مغول به تشیع</div>
+        <div class="mst-note">WHE: "Oljeitu converted to Shiite Islam in 1310, and the religion would be widely adopted… influencing general culture, art, and architecture."</div>
+      </div>
+      <div class="mst-item">
+        <div class="mst-num">۱۲۴۷</div>
+        <div class="mst-label">رشیدالدین همدانی — وزیر ایرانی</div>
+        <div class="mst-note">LibreTexts: "It was Rashid al-Din, a Jewish convert to Islam (Iranian), who had convinced Mahmud Ghazan to adopt the faith in order to be more attuned to the beliefs of his peoples."</div>
+      </div>
+      <div class="mst-item">
+        <div class="mst-num">۸۰</div>
+        <div class="mst-label">سال تسلط مغولان بر ایران</div>
+        <div class="mst-note">در ۸۰ سال، نه ایران مغول شد — بلکه مغولان ایرانی شدند. LibreTexts: "They began to identify with Persian culture and speak the Persian language."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 6: TIMELINE ══════════════ -->
+<section id="timeline" class="timeline-section">
+  <span class="section-num reveal">۰۶ — تاریخ‌نگاری آکادمیک</span>
+  <h2 class="section-title reveal">روایت مستند:<br>ایران و اسلام — نه گسست، بلکه تحول خلاقانه</h2>
+  <div class="sep reveal"></div>
+
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۶۳۷–۶۵۲ م — فتح ایران</div>
+      <div class="tl-title">آغاز فرآیند تدریجی اسلام‌آوری</div>
+      <p class="tl-text">ورود اسلام آغاز یک تحول بلندمدت بود. دانشنامه اسلامیزاسیون ایران مستند می‌کند: «یک هویت مسلمان ایرانی متمایز پدیدار شد» — نه عربیزه شده، نه محو شده. ایرانیان به عنوان موالی هوشمندانه در تمدن جدید جا گرفتند.</p>
+      <div class="tl-ref">Islamization of Iran, Wikipedia (citing Bulliet & Iranica): "A distinctly Iranian Muslim identity emerged and later sidelined the Arabs in what is known as the Iranian Intermezzo."</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۶۸۵ م — قیام مختار</div>
+      <div class="tl-title">اولین قیام ایرانیان برای خونخواهی کربلا</div>
+      <p class="tl-text">قیام مختار ثقفی در کوفه با حمایت گسترده ایرانیان (موالی) اولین مقاومت مسلحانه برای انتقام از قاتلان امام حسین (ع) بود. Medievalists.net مستند می‌سازد که «موالی ایرانی‌تبار نقشی محوری» در این قیام داشتند — نشانه‌ای از پیوند عاطفی ایرانیان با اهل‌بیت.</p>
+      <div class="tl-ref">Medievalists.net (2019): "Under Mukhtar, non-Arab converts (primarily Iranians) were politically and militarily active in a mass social movement." — Mukhtar's Revolt, Wikipedia.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۷۴۷–۷۵۰ م — انقلاب عباسی</div>
+      <div class="tl-title">ایرانیان خراسان، خلافت اموی را ساقط کردند</div>
+      <p class="tl-text">ابومسلم خراسانی با شعار «عدالت برای اهل‌بیت» ایرانیان خراسان را بسیج کرد. محقق دانشگاه آرکابی‌سی نشان می‌دهد که «تبعیض ایرانیان یکی از عوامل اصلی موفقیت انقلاب عباسی بود.» ایرانیان نه به عنوان «ملی‌گرایان» بلکه به عنوان «مسلمانان عدالت‌خواه» قیام کردند.</p>
+      <div class="tl-ref">HiPo Vol.1 (2018): "Discrimination suffered by the Iranian population can be directly cited as one of the most significant factors in the success of the Abbasid revolution." — Wikipedia: Abbasid Revolution.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۸۱۸ م — امام رضا (ع)</div>
+      <div class="tl-title">شهادت امام رضا (ع): شکل‌گیری مشهد</div>
+      <p class="tl-text">پس از شهادت امام رضا (ع) به دست مأمون عباسی، ایرانیان به زیارت قبر او شتافتند. Ajam Media Collective مستند می‌سازد: «مسلمانان از پیشینه‌های مختلف، از همان ابتدا به عنوان محل زیارت به مشهد آمدند و شهر به سرعت به یک مرکز معنوی تبدیل شد.» این عشق خودجوش بود، نه دستور.</p>
+      <div class="tl-ref">Ajam Media Collective (2013): "Shortly after Imam Reza's death, Muslims of various backgrounds began visiting Mashhad as a place of pilgrimage, and the city was quickly established as a spiritual center." — Imam Reza Shrine, Wikipedia.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۸۲۱–۹۹۹ م — دودمان‌های ایرانی</div>
+      <div class="tl-title">طاهریان، صفاریان، سامانیان: ایران مسلمان، مستقل</div>
+      <p class="tl-text">دانشنامه ایرانیکا: «روشنفکران ایرانی از درون تمدن اسلامی، هویت ایرانی را بازسازی کردند.» سامانیان فارسی دری را «لینگوا فرانکا» در سراسر دنیای اسلام کردند. اسلام نه مانع این احیا، بلکه بستر آن بود.</p>
+      <div class="tl-ref">Encyclopaedia Iranica: "The cultural revival accelerated during Iranian regional dynasties and laid the foundation of Iranian cultural identity." — Iranian Intermezzo scholarship.</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۸۰۰–۱۲۵۸ م — عصر طلایی</div>
+      <div class="tl-title">ایرانیان پیشران علم اسلامی</div>
+      <p class="tl-text">ابن‌سینا (پزشکی)، خوارزمی (جبر)، بیرونی (جغرافیا)، رازی (شیمی)، توسی (نجوم) — همه ایرانی، همه مسلمان. بیت‌الحکمه بغداد الگویش را از گندیشاپور ایران گرفت. این دانشمندان در شراکت ایمان و خرد زیستند.</p>
+      <div class="tl-ref">Lewis (via Wikipedia, Islamic Golden Age): "Persian contribution is of immense importance… every field." — World History Edu: "Inspired by Academy of Gondishapur in Iran."</div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-date">۱۲۲۰–۱۳۳۵ م — دوره مغول</div>
+      <div class="tl-title">قاهران مغول خود اسلام آوردند — از طریق ایرانیان</div>
+      <p class="tl-text">غازان‌خان (۱۲۹۵م) از طریق رشیدالدین همدانی ایرانی مسلمان شد. برادرش اولجایتو (۱۳۱۰م) به تشیع گروید. LibreTexts: «مغولان در نهایت بومی‌گرا شدند — زبان فارسی را پذیرفتند و اسلام را پذیرفتند.» این بزرگترین نمونه «تأثیرگذاری ایران بر قاهران» است.</p>
+      <div class="tl-ref">HIST-1500, LibreTexts: "The Ilkhans eventually went native. Persian-Mongol fusion, adopting Persian culture and speaking the Persian language. They adopted Islam." — WHE on Ghazan and Oljeitu.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 7: PHILOSOPHY ══════════════ -->
+<section id="philosophy" class="philosophy-section">
+  <span class="section-num reveal">۰۷ — چارچوب فلسفی</span>
+  <h2 class="section-title reveal">نقد معرفت‌شناختی:<br>ابزارهای آکادمیک برای نقد بنیادی</h2>
+  <div class="sep reveal"></div>
+  <div class="phil-grid">
+    <div class="phil-item reveal">
+      <span class="phil-concept">معرفت‌شناسی — ماکس وبر / چارلز تیلور</span>
+      <div class="phil-en">Disenchantment & The Buffered Self</div>
+      <div class="phil-title">عقل ابزاری و از دست رفتن معنا</div>
+      <p class="phil-text">چارلز تیلور در «عصر سکولار» استدلال می‌کند که سکولاریسم لزوماً «رشد عقل» نیست — انسان «خودبسنده» (Buffered Self) مدرن معنا را از دست داده است. کسی که می‌گوید «بی‌دینی = عقلانیت»، سکولاریسم را خود با ایمانی دگم‌گونه پذیرفته است.</p>
+      <div class="phil-source">Taylor, C. (2007). A Secular Age. Harvard University Press. — On the "Buffered Self" and loss of meaning in secular modernity.</div>
+    </div>
+    <div class="phil-item reveal">
+      <span class="phil-concept">جامعه‌شناسی — الیاده</span>
+      <div class="phil-en">Phenomenology of Sacred — Irreducibility</div>
+      <div class="phil-title">تجربه دینی تقلیل‌ناپذیر است</div>
+      <p class="phil-text">الیاده (دانشگاه شیکاگو) توضیح می‌دهد که تجربه امر قدسی یک ساحت مستقل از تجربه بشری است. تقلیل ایمان ایرانیان به «ترس» یا «جهل» یک خطای روش‌شناختی است که ماهیت تجربه دینی را از دست می‌دهد.</p>
+      <div class="phil-source">Eliade, M. (1959). The Sacred and the Profane. Harcourt Brace. — "Reductionism fails to grasp the irreducible specificity of religious experience."</div>
+    </div>
+    <div class="phil-item reveal">
+      <span class="phil-concept">فلسفه تاریخ — گادامر</span>
+      <div class="phil-en">Tradition as Enabling Condition</div>
+      <div class="phil-title">سنت پیش‌شرط فهم است</div>
+      <p class="phil-text">گادامر در «حقیقت و روش» می‌گوید: «سنت» پیش‌فهم‌های لازم برای هر نوع فهمی را فراهم می‌کند. کسی که از سنت می‌گریزد نسبت به پیش‌داوری‌های خود ناآگاه‌تر می‌شود — نه عقلانی‌تر. این نقد مستقیماً به ادعای «بریدن از دین = رشد» وارد است.</p>
+      <div class="phil-source">Gadamer, H.G. (1975). Truth and Method. Sheed & Ward. — "Tradition is not a barrier to understanding but its enabling condition."</div>
+    </div>
+    <div class="phil-item reveal">
+      <span class="phil-concept">فلسفه ایرانی — هانری کربن</span>
+      <div class="phil-en">En Islam Iranien — Second Advent of Islam</div>
+      <div class="phil-title">اسلام ایرانی: اسلام جمال و حکمت</div>
+      <p class="phil-text">کربن در چهار جلد «اسلام ایرانی» نشان داد که ایران «اسلام دومی» خلق کرد با عمق فلسفی و عرفانی. این اسلام از طریق ایران به ترک‌ها و هند رسید. گسستن از آن، گسستن از عمق تفکر در این سرزمین است.</p>
+      <div class="phil-source">Corbin, H. (1971–73). En Islam iranien. Gallimard, Paris. — "L'Islam iranien est un Islam de la beauté et de la sagesse." — Second advent of Islam itself.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 8: STRATEGY ══════════════ -->
+<section id="strategy" class="strategy-section">
+  <span class="section-num reveal">۰۸ — تحلیل استراتژیک</span>
+  <h2 class="section-title reveal">اهداف غایی:<br>چرا این سفسطه‌ها ساخته می‌شوند؟</h2>
+  <div class="sep reveal"></div>
+  <ul class="strategy-list">
+    <li class="strategy-item reveal"><h3>آنومی اجتماعی</h3><p>با فرو ریختن ستون‌های فرهنگ و مذهب، جامعه دچار بی‌هنجاری شده و قدرت دفاعی خود را از دست می‌دهد.</p></li>
+    <li class="strategy-item reveal"><h3>اتمیزه کردن جامعه</h3><p>تبدیل «جامعه منسجم مذهبی-ملی» به «افراد تنهای مصرف‌کننده» که هیچ آرمان جمعی ندارند.</p></li>
+    <li class="strategy-item reveal"><h3>سلب حافظه تاریخی</h3><p>انسانی که تاریخش را وهم و دینش را ترس بداند، در پروژه‌های مهندسی اجتماعی جدید به آسانی ادغام می‌شود.</p></li>
+    <li class="strategy-item reveal"><h3>هویت چهل‌تکه</h3><p>بریدن از ریشه‌های دینی بدون جایگزین منسجم، هویتی پراکنده و آسیب‌پذیر می‌سازد.</p></li>
+    <li class="strategy-item reveal"><h3>سلب اعتماد به نفس تمدنی</h3><p>با القای «دین شما ترس است و تاریختان وهم»، قدرت ایستادگی تمدنی را از بین می‌برند.</p></li>
+    <li class="strategy-item reveal"><h3>وابستگی فرهنگی</h3><p>انسانی که از هویت درونی تهی شود، هویت خود را از بیرون — از رسانه‌های غربی — می‌گیرد.</p></li>
+  </ul>
+</section>
+
+<!-- ══════════════ SECTION 9: QUOTES ══════════════ -->
+<section id="quotes" class="quotes-section">
+  <span class="section-num reveal" style="color:var(--gold-light)">۰۹ — صداهای آکادمیک</span>
+  <h2 class="section-title reveal">آنچه محققان می‌گویند</h2>
+  <div class="sep reveal"></div>
+  <div class="quotes-grid">
+    <div class="qb reveal">
+      <blockquote>نقش ایرانیان در تمدن نوین اسلامی از اهمیتی شگرف است — کار آنان در هر زمینه‌ای از تلاش فرهنگی دیده می‌شود.</blockquote>
+      <cite>برنارد لوئیس</cite>
+      <div class="cwork">Cited in Wikipedia "Islamic Golden Age" — on Persian contribution to Islamic civilization</div>
+    </div>
+    <div class="qb reveal">
+      <blockquote>اسلام ایرانی، اسلامِ جمال و حکمت است؛ آن را از ایران جدا کنید، اسلام خود ناقص می‌شود.</blockquote>
+      <cite>هانری کربن</cite>
+      <div class="cwork">En Islam iranien (1971–73), Gallimard, Paris — 4 volumes</div>
+    </div>
+    <div class="qb reveal">
+      <blockquote>سهروردی و ابن‌سینا زنده‌اند و به لحظه حال زندگی ایرانیان تعلق دارند.</blockquote>
+      <cite>سید حسین نصر</cite>
+      <div class="cwork">The Islamic Intellectual Tradition in Persia (1996), Curzon Press — GWU</div>
+    </div>
+    <div class="qb reveal">
+      <blockquote>مغولان در نهایت بومی شدند؛ یک تلفیق ایرانی‌مغولی پدیدار شد — فرهنگ ایرانی را پذیرفتند و اسلام را پذیرفتند.</blockquote>
+      <cite>LibreTexts / HIST-1500</cite>
+      <div class="cwork">World History: Cultures, States, and Societies to 1500 — Chapter 8.9: The Khanate of the Ilkhans</div>
+    </div>
+    <div class="qb reveal">
+      <blockquote>زیر مختار، غیر‌عرب مسلمانان (عمدتاً ایرانیان) به عنوان یک جنبش اجتماعی سازمان‌یافته ایستادند و اهداف سیاسی خود را نمایندگی کردند.</blockquote>
+      <cite>Medievalists.net</cite>
+      <div class="cwork">How the Hashimite Revolution became the Abbasid Revolution (2019) — on Iranian Mawali agency</div>
+    </div>
+    <div class="qb reveal">
+      <blockquote>سنت، پیش‌شرط فهم است نه مانع آن. کسی که از آن می‌گریزد نسبت به پیش‌فرض‌هایش ناآگاه‌تر می‌شود.</blockquote>
+      <cite>هانس-گئورگ گادامر</cite>
+      <div class="cwork">Truth and Method (1975/1960) — On Überlieferung (Tradition) as enabling condition</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 10: REFERENCES ══════════════ -->
+<section id="references" class="references-section">
+  <span class="section-num reveal" style="color:var(--gold)">۱۰ — کتابشناسی آکادمیک</span>
+  <h2 class="section-title reveal">منابع علمی</h2>
+  <div class="sep reveal"></div>
+  <div class="ref-grid">
+    <div class="ref-item reveal"><div class="ref-num">۰۱</div><div class="ref-title">Conversion to Islam in the Medieval Period</div><div class="ref-author">Richard W. Bulliet</div><div class="ref-pub">Harvard University Press, 1979 — Quantitative proof of voluntary Islamization in Iran.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۲</div><div class="ref-title">Islam: The View from the Edge</div><div class="ref-author">Richard W. Bulliet</div><div class="ref-pub">Columbia University Press, 1994 — "Iranian Islam is a second advent of Islam itself."</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۳</div><div class="ref-title">The Venture of Islam (3 vols)</div><div class="ref-author">Marshall G.S. Hodgson</div><div class="ref-pub">University of Chicago Press, 1974 — Coins "Persianate" for Iranian dominance in world Islam.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۴</div><div class="ref-title">En Islam iranien (4 vols)</div><div class="ref-author">Henry Corbin</div><div class="ref-pub">Gallimard, Paris, 1971–73 — Persian Islam as mystical-philosophical tradition.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۵</div><div class="ref-title">The Islamic Intellectual Tradition in Persia</div><div class="ref-author">Seyyed Hossein Nasr</div><div class="ref-pub">Curzon Press, 1996 — GWU. Continuity of Islamic philosophy in Iran.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۶</div><div class="ref-title">A Secular Age</div><div class="ref-author">Charles Taylor</div><div class="ref-pub">Harvard University Press, 2007 — Critique of "secularism = rationality." The Buffered Self.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۷</div><div class="ref-title">The Sacred and the Profane</div><div class="ref-author">Mircea Eliade</div><div class="ref-pub">Harcourt Brace, 1959 — Univ. of Chicago. Irreducibility of sacred experience.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۸</div><div class="ref-title">Truth and Method</div><div class="ref-author">Hans-Georg Gadamer</div><div class="ref-pub">Sheed & Ward, 1975 — Tradition as enabling condition of all understanding.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۰۹</div><div class="ref-title">Iranian Identity iii. Medieval Islamic Period</div><div class="ref-author">Encyclopaedia Iranica</div><div class="ref-pub">Columbia University, iranicaonline.org — Pre-Safavid Shi'a centers; active Persian literati.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۰</div><div class="ref-title">Ilkhanate — Mongol Conversion to Islam</div><div class="ref-author">World History Encyclopedia</div><div class="ref-pub">whc.org — Ghazan's conversion 1295; Oljeitu's Shia conversion 1310.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۱</div><div class="ref-title">The Khanate of the Ilkhans</div><div class="ref-author">HIST-1500, LibreTexts / Mizzou Academy</div><div class="ref-pub">"Ilkhans went native — Persian-Mongol fusion, adopting Persian culture and Islam."</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۲</div><div class="ref-title">Abbasid Revolution</div><div class="ref-author">Wikipedia / HiPo Academic Journal (2018)</div><div class="ref-pub">"Iranian discrimination in Khorasan: most significant factor in Abbasid revolution's success."</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۳</div><div class="ref-title">Hafez Shirazi</div><div class="ref-author">World History Encyclopedia (2020)</div><div class="ref-pub">"Memorized Quran; lectured on Qurʾānic and theological subjects." — Iran Times on Ahl al-Bayt.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۴</div><div class="ref-title">Imam Reza Shrine — History and UNESCO</div><div class="ref-author">UNESCO Tentative List 6194 / Wikipedia</div><div class="ref-pub">"Most significant element giving identity to Mashhad." — pilgrimage began decades after his martyrdom.</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۵</div><div class="ref-title">How the Hashimite Revolution became the Abbasid Revolution</div><div class="ref-author">Medievalists.net (2019)</div><div class="ref-pub">"Under Mukhtar, non-Arab converts (primarily Iranians) were politically and militarily active."</div></div>
+    <div class="ref-item reveal"><div class="ref-num">۱۶</div><div class="ref-title">Islamic Golden Age — Persian Contributions</div><div class="ref-author">Bernard Lewis (cited widely)</div><div class="ref-pub">"Persian contribution is of immense importance… every field of cultural endeavour."</div></div>
+  </div>
+</section>
+
+<!-- ══════════════ FINALE ══════════════ -->
+<section id="finale" class="finale">
+  <div class="finale-inner">
+    <span class="section-num reveal" style="color:var(--gold)">۱۱ — نتیجه‌گیری تمدنی</span>
+    <h2 class="reveal">ایران و اسلام:<br>دو بال یک <em>پرواز تمدنی</em></h2>
+    <p class="reveal">هاجسون ثابت کرد که ایران پیشران تمدن اسلامی بود. بولیت نشان داد که اسلام‌آوری یک «انتخاب تمدنی» بود. کربن اثبات کرد که اسلام ایرانی یک ترکیب بی‌نظیر است. ایرانیان مغولان را مسلمان کردند. حافظ اسمش حافظ قرآن است. توسی هم منجم بود هم متکلم شیعه. امام رضا (ع) هزار سال است که قلب مردم ایران را می‌تپاند.</p>
+    <p class="reveal">کسی که ادعا می‌کند اسلام «از بیرون» بر ایران تحمیل شده، داده‌های تاریخی، ادبی، فلسفی و جمعیت‌شناختی را نادیده می‌گیرد. عقلانیت واقعی در «گفتگوی سنت و مدرنیته» شکل می‌گیرد — نه در تخریب حافظه تمدنی.</p>
+    <div class="final-box reveal">
+      ایران هرگز اسلام را نپذیرفت چون مجبور بود — ایران اسلام را پذیرفت، با آن زیست، آن را بازآفرید، و در نهایت حتی قاهران خود را با آن مسلمان کرد.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>هویت — دایره‌المعارف نقد رسانه‌ای</span>
+  <span style="direction:ltr;font-style:italic">Bulliet · Lewis · Hodgson · Nasr · Corbin · Eliade · Gadamer · Taylor · WHO · Medievalists.net</span>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), (e.target.dataset.d || 0) * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.dataset.d = i % 6;
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
